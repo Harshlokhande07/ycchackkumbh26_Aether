@@ -84,6 +84,23 @@ class EngineClientWireMockTest {
     }
 
     @Test
+    void engine422MapsTo400InvalidInput() throws Exception {
+        wireMock.stubFor(post(urlEqualTo("/analyze"))
+                .willReturn(aResponse()
+                        .withStatus(422)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"status\":\"error\",\"module\":\"genomics\",\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Bad base\"}}")));
+
+        String body = "{\"sequence_a\":\"ATGC\",\"sequence_b\":\"ATGG\",\"species_a\":\"A\",\"species_b\":\"B\"}";
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/genomics/analyze")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("error"))
+                .andExpect(jsonPath("$.error.code").value("INVALID_INPUT"));
+    }
+
+    @Test
     void engine500MapsTo502EngineError() throws Exception {
         wireMock.stubFor(post(urlEqualTo("/analyze"))
                 .willReturn(aResponse().withStatus(500).withBody("Internal error")));

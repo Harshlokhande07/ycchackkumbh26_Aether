@@ -60,7 +60,8 @@ public class EngineClient {
         } catch (EngineGatewayException ex) {
             throw ex;
         } catch (RestClientResponseException ex) {
-            if (ex.getStatusCode().value() == 400) {
+            int status = ex.getStatusCode().value();
+            if (status == 400 || status == 422) {
                 throw new EngineGatewayException(
                         module,
                         "INVALID_INPUT",

@@ -145,6 +145,26 @@ class ModuleGatewayControllerTest {
     }
 
     @Test
+    void outOfRangeGenomicsOptionalFieldsReturn400() throws Exception {
+        String body = """
+                {
+                  "sequence_a": "ATGC",
+                  "sequence_b": "ATGG",
+                  "species_a": "A",
+                  "species_b": "B",
+                  "gap_open": 2,
+                  "min_conserved_length": 0
+                }
+                """;
+
+        mockMvc.perform(post("/api/genomics/analyze")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("INVALID_INPUT"));
+    }
+
+    @Test
     void corsAllowsFrontendOrigin() throws Exception {
         mockMvc.perform(options("/api/genomics/analyze")
                         .header("Origin", "http://localhost:5173")

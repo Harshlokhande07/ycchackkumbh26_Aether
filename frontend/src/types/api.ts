@@ -46,29 +46,80 @@ export interface GenomicsRequest {
   sequence_b: string;
   species_a: string;
   species_b: string;
+  mode?: 'global';
+  match?: number;
+  mismatch?: number;
+  gap_open?: number;
+  gap_extend?: number;
+  min_conserved_length?: number;
+  coding?: 'auto' | 'true' | 'false';
 }
 
 export interface GenomicsVariant {
+  id?: string;
   type: 'SNP' | 'INSERTION' | 'DELETION' | string;
   position: number;
+  position_a?: number;
+  end_a?: number;
+  position_b?: number;
+  alignment_column?: number;
   ref: string;
   alt: string;
+  length?: number;
   annotation: string;
+  context?: string;
+}
+
+export interface GenomicsRegion {
+  start_a: number;
+  end_a: number;
+  length: number;
 }
 
 export interface GenomicsData {
   demo?: boolean;
   note?: string;
+  provenance?: string;
+  reference_implementation?: string;
   species_a?: string;
   species_b?: string;
-  sequence_info: Record<string, { length?: number; gc_percent?: number }>;
+  sequence_info: Record<
+    string,
+    { name?: string; length?: number; gc_percent?: number; n_count?: number }
+  >;
+  method?: string;
+  coordinate_convention?: string;
   alignment: {
     aligned_a: string;
     aligned_b: string;
+    midline?: string;
+    length?: number;
     identity_percent: number;
     method: string;
   };
+  alignment_score?: number;
+  identity?: {
+    over_alignment_columns: number;
+    over_aligned_pairs: number;
+    matches: number;
+    mismatches: number;
+    gap_columns: number;
+    gap_events: number;
+  };
+  coverage_percentage?: number;
+  counts?: {
+    snps: number;
+    insertions: number;
+    deletions: number;
+    matches: number;
+    mismatches: number;
+    gap_columns: number;
+  };
   variants: GenomicsVariant[];
+  conserved_regions?: GenomicsRegion[];
+  summary?: string;
+  warnings?: string[];
+  limitations?: string[];
 }
 
 export interface CrisprRequest {

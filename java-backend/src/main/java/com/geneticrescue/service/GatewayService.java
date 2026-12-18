@@ -25,11 +25,14 @@ public class GatewayService {
     public ApiEnvelope<Map<String, Object>> analyzeGenomics(GenomicsRequest request) {
         ApiEnvelope<Map<String, Object>> envelope = engineClient.post("genomics", "/analyze", request);
         int variantCount = collectionSize(envelope.data().get("variants"));
+        Object methodObj = envelope.data().getOrDefault("method", "unknown");
+        String inputSummary = request.speciesA() + " (" + request.sequenceA().length()
+                + " chars) vs " + request.speciesB() + " (" + request.sequenceB().length() + " chars)";
         benchmarkService.recordRun(
                 "genomics",
                 envelope.executionTimeMs(),
-                request.speciesA() + " vs " + request.speciesB(),
-                variantCount + " variants",
+                inputSummary,
+                variantCount + " variants (" + methodObj + ")",
                 null
         );
         return envelope;

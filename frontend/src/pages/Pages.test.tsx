@@ -56,7 +56,7 @@ describe('Frontend 6 Pages', () => {
 
   it('GenomicsPage renders form, shows DEMO DATA when demo=true, and hides when demo=false', async () => {
     const { unmount } = render(<GenomicsPage />);
-    expect(screen.getByLabelText('Species A')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Species A/i)).toBeInTheDocument();
     expect(screen.getByLabelText('FASTA Sequence A')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Analyze Sequences' }));
@@ -84,8 +84,8 @@ describe('Frontend 6 Pages', () => {
     unmount();
 
     render(<GenomicsPage />);
-    fireEvent.change(screen.getByLabelText('FASTA Sequence A'), { target: { value: '>a\nATGC' } });
-    fireEvent.change(screen.getByLabelText('FASTA Sequence B'), { target: { value: '>b\nATGG' } });
+    fireEvent.change(screen.getByLabelText('FASTA Sequence A'), { target: { value: '>a\n' + 'A'.repeat(65) } });
+    fireEvent.change(screen.getByLabelText('FASTA Sequence B'), { target: { value: '>b\n' + 'A'.repeat(64) + 'T' } });
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
       json: async () => ({
@@ -94,15 +94,39 @@ describe('Frontend 6 Pages', () => {
         execution_time_ms: 18,
         data: {
           demo: false,
+          provenance: 'computed',
           sequence_info: {},
-          alignment: { aligned_a: 'ATGC', aligned_b: 'ATGG', identity_percent: 75, method: 'nw' },
-          variants: [{ type: 'SNP', position: 4, ref: 'C', alt: 'G', annotation: 'unknown' }],
+          alignment: {
+            aligned_a: 'A'.repeat(65),
+            aligned_b: 'A'.repeat(64) + 'T',
+            identity_percent: 98.46,
+            method: 'full',
+          },
+          alignment_score: 127,
+          identity: {
+            over_alignment_columns: 98.46,
+            over_aligned_pairs: 98.46,
+            matches: 64,
+            mismatches: 1,
+            gap_columns: 0,
+            gap_events: 0,
+          },
+          coverage_percentage: 100,
+          counts: { snps: 1, insertions: 0, deletions: 0, matches: 64, mismatches: 1, gap_columns: 0 },
+          variants: [
+            { type: 'SNP', position: 65, position_a: 65, alignment_column: 65, ref: 'A', alt: 'T', length: 1, annotation: 'unknown' },
+          ],
+          conserved_regions: [{ start_a: 1, end_a: 64, length: 64 }],
         },
       }),
     } as Response);
     fireEvent.click(screen.getByRole('button', { name: 'Analyze Sequences' }));
-    expect(await screen.findByText('75%')).toBeInTheDocument();
+    expect(await screen.findByText('Alignment Viewer')).toBeInTheDocument();
+    expect(screen.getAllByTestId('alignment-block')).toHaveLength(2);
     expect(screen.queryByTestId('demo-badge')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'INSERTION' }));
+    expect(screen.getByText('No variants match the selected filter.')).toBeInTheDocument();
   });
 
   it('CrisprPage renders form, disclaimer, real guide table, and expandable off-targets', async () => {
