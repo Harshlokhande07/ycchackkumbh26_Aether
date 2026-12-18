@@ -1,0 +1,15 @@
+# Dependencies & build outputs
+node_modules/
+frontend/dist/
+frontend/.vite/
+java-backend/target/
+**/__pycache__/
+**/.pytest_cache/
+**/.venv/
+**/venv/
+*.pyc
+
+# Environment & OS files
+.env
+.DS_Store
+Thumbs.db

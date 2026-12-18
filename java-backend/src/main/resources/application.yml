@@ -1,0 +1,13 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+geneticrescue:
+  cors:
+    allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
+  engines:
+    connect-timeout-ms: 3000
+    read-timeout-ms: 15000
+    genomics-url: ${GENOMICS_ENGINE_URL:http://localhost:8001}
+    crispr-url: ${CRISPR_ENGINE_URL:http://localhost:8002}
+    population-url: ${POPULATION_ENGINE_URL:http://localhost:8003}
+    rewilding-url: ${REWILDING_ENGINE_URL:http://localhost:8004}
