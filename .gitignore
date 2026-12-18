@@ -5,9 +5,12 @@ frontend/.vite/
 java-backend/target/
 **/__pycache__/
 **/.pytest_cache/
+**/.ruff_cache/
 **/.venv/
 **/venv/
 *.pyc
+frontend/tsconfig.tsbuildinfo
+.vscode/
 
 # Environment & OS files
 .env

@@ -12,13 +12,22 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-(cd "$ROOT_DIR/python-engines/genomics" && python3 -m uvicorn app:app --host 0.0.0.0 --port 8001) &
+py_bin() {
+  local dir="$1"
+  if [[ -x "$dir/.venv/bin/python" ]]; then
+    echo "$dir/.venv/bin/python"
+  else
+    echo "python3"
+  fi
+}
+
+("$(cd "$ROOT_DIR/python-engines/genomics" && "$(py_bin "$ROOT_DIR/python-engines/genomics")" -m uvicorn app:app --host 0.0.0.0 --port 8001)") &
 PIDS+=($!)
-(cd "$ROOT_DIR/python-engines/crispr" && python3 -m uvicorn app:app --host 0.0.0.0 --port 8002) &
+("$(cd "$ROOT_DIR/python-engines/crispr" && "$(py_bin "$ROOT_DIR/python-engines/crispr")" -m uvicorn app:app --host 0.0.0.0 --port 8002)") &
 PIDS+=($!)
-(cd "$ROOT_DIR/python-engines/population" && python3 -m uvicorn app:app --host 0.0.0.0 --port 8003) &
+("$(cd "$ROOT_DIR/python-engines/population" && "$(py_bin "$ROOT_DIR/python-engines/population")" -m uvicorn app:app --host 0.0.0.0 --port 8003)") &
 PIDS+=($!)
-(cd "$ROOT_DIR/python-engines/rewilding" && python3 -m uvicorn app:app --host 0.0.0.0 --port 8004) &
+("$(cd "$ROOT_DIR/python-engines/rewilding" && "$(py_bin "$ROOT_DIR/python-engines/rewilding")" -m uvicorn app:app --host 0.0.0.0 --port 8004)") &
 PIDS+=($!)
 (cd "$ROOT_DIR/java-backend" && mvn spring-boot:run) &
 PIDS+=($!)
