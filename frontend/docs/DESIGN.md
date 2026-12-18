@@ -1,38 +1,32 @@
 # GENETIC RESCUE OS — Design System (`frontend/docs/DESIGN.md`)
 
-Inspired by the **Vantara ("Every Life Matters")** conservation editorial aesthetic: warm ivory surfaces, deep obsidian charcoal navigation/pill accents, refined serif display headings, and high-contrast scientific data tokens.
+Warm organic-luxury conservation editorial design system inspired by the attached Vantara references.
 
 ## 1. Color Palette (CSS Variables)
 
-| Token | Hex | Usage |
+| Token | Value | Usage |
 |---|---|---|
-| `--bg-canvas` | `#FAF8F3` | Main page background (Warm Ivory) |
-| `--bg-surface` | `#FFFFFF` | Primary card background |
-| `--bg-surface-muted` | `#F3EFE6` | Subtle inset panels & table headers |
-| `--bg-sidebar` | `#1B1915` | Sidebar & dark pill button surface (Obsidian Charcoal) |
-| `--bg-sidebar-elevated` | `#28241E` | Active nav item & sidebar footer |
-| `--text-primary` | `#1B1915` | Primary headings & body copy |
-| `--text-secondary` | `#5E584E` | Descriptions & secondary labels |
-| `--text-muted` | `#8A8275` | Captions & metadata |
-| `--text-inverse` | `#FAF8F3` | Text on dark obsidian surfaces |
-| `--border-subtle` | `#E6E0D4` | Card & input borders |
-| `--accent-primary` | `#2E5A3E` | Primary conservation green accent |
-| `--accent-primary-hover` | `#234730` | Hover state for primary green |
-| `--accent-primary-soft` | `#EAF2EC` | Soft green badge/highlight background |
-| `--accent-science` | `#0F766E` | Scientific teal for secondary metrics & charts |
+| `--bg-canvas` | `#F9F6F0` | Primary parchment / off-white canvas |
+| `--bg-surface` | `#FFFFFF` | Clean flat card surface |
+| `--bg-sand` | `#E3D5C3` | Active / highlighted card & accordion surface |
+| `--bg-pill-dark` | `#141210` | Primary dark pill buttons & active filter chips |
+| `--glass-pill-dark` | `rgba(28, 25, 23, 0.78)` | Floating pill header over dark photography |
+| `--glass-pill-light` | `rgba(118, 113, 106, 0.85)` | Floating pill header over parchment & floating utility button |
+| `--text-primary` | `#1C1917` | Primary text & headings (deep charcoal / espresso) |
+| `--text-secondary` | `#3F3A36` | Secondary / body copy |
+| `--text-muted` | `#6E675F` | Subtle captions & metadata |
+| `--text-inverse` | `#FFFFFF` | Crisp white text on dark pills & glass header |
+| `--border-subtle` | `#C9BFA9` | Hairline borders & pill outlines |
+| `--accent-primary` | `#2E5A3E` | Conservation green status / scientific highlight |
+| `--accent-primary-soft` | `#EAF2EC` | Soft green status pill |
 | `--status-up` | `#15803D` | Healthy / UP status |
 | `--status-warn` | `#B45309` | Degraded / DEMO DATA badge |
 | `--status-error` | `#B91C1C` | Error banner & DOWN status |
 
-## 2. Typography
+## 2. Typography & Tokens
 
-- **Display / Headings (`font-serif`):** `Cormorant Garamond`, Georgia, serif
-- **UI / Body (`font-sans`):** `Plus Jakarta Sans`, system-ui, sans-serif
-- **Sequences / Coordinates (`font-mono`):** `JetBrains Mono`, ui-monospace, monospace
-
-## 3. Component Geometry & Spacing
-
-- **Cards:** `rounded-2xl` (`16px`), `1px solid var(--border-subtle)`, `bg-surface`, generous `p-6` padding.
-- **Primary Actions:** Pill buttons (`rounded-full`), `px-5 py-2.5`, high contrast (`bg-sidebar text-inverse` or `bg-accent text-inverse`).
-- **Inputs:** `rounded-xl`, `border-subtle`, focus ring in `accent-primary`.
-- **Motion:** Minimal CSS transitions only (`transition-colors duration-150`).
+- **Display & Section Headings (`font-serif`):** `Cormorant Garamond`, Georgia, serif, tight tracking (`-0.02em`)
+- **Eyebrows & Filter Headers:** Tracked-out uppercase sans (`tracking-[0.16em]`, `text-xs`)
+- **Body & UI Controls (`font-sans`):** `Plus Jakarta Sans`, system-ui, sans-serif, `leading-[1.6]`
+- **Sequences & Coordinates (`font-mono`):** `JetBrains Mono`, ui-monospace, monospace
+- **Elevation:** Flat surfaces relying on `#F9F6F0` vs `#E3D5C3` contrast and `1px solid #C9BFA9` hairline borders (no heavy drop shadows).

@@ -39,9 +39,9 @@ export function BenchmarkPage() {
   }, [loadBenchmark]);
 
   return (
-    <div>
+    <div className="space-y-8">
       <PageHeader
-        eyebrow="Module 05 · Evaluation"
+        eyebrow="MODULE 05 · EVALUATION & BENCHMARK"
         title="Evaluation & Benchmark Report"
         description="Aggregated execution timings, input/output sizes, reproducibility seeds, and scientific limitations across all 4 engines."
         badge={
@@ -50,47 +50,54 @@ export function BenchmarkPage() {
             onClick={() => {
               void loadBenchmark();
             }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-sidebar px-4 py-2 text-xs font-medium text-ink-inverse transition-colors duration-150 hover:bg-accent"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-4 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:bg-sand/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Refresh Report
+            Refresh
           </button>
         }
       />
 
       {loading && <LoadingState message="Fetching benchmark metrics from Java gateway..." />}
-      {!loading && error && <ErrorBanner message={error} />}
+      {!loading && error && (
+        <ErrorBanner
+          message={error}
+          onRetry={() => {
+            void loadBenchmark();
+          }}
+        />
+      )}
       {!loading && !error && result && result.data.modules.length === 0 && (
         <EmptyState
-          title="No Runs Recorded Yet"
+          title="No runs recorded yet"
           description="Execute at least one module run to populate execution benchmarks."
         />
       )}
       {!loading && !error && result && result.data.modules.length > 0 && (
-        <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
+        <section className="space-y-6 rounded-2xl border border-line bg-surface p-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-2xl font-semibold text-ink">Module Timings</h2>
+            <h2 className="font-serif text-2xl font-medium text-ink">Module Timings</h2>
             {result.data.demo && <DemoBadge />}
           </div>
-          <div className="overflow-x-auto">
+          <div className="max-h-80 overflow-auto rounded-xl border border-line">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-line text-xs uppercase text-ink-muted">
+              <thead className="sticky top-0 border-b border-line bg-sand/70 text-xs uppercase tracking-[0.1em] text-ink">
                 <tr>
-                  <th className="py-2.5 pr-4">Module</th>
-                  <th className="py-2.5 pr-4">Time (ms)</th>
-                  <th className="py-2.5 pr-4">Input</th>
-                  <th className="py-2.5">Output</th>
+                  <th className="px-4 py-2.5">Module</th>
+                  <th className="px-4 py-2.5 text-right">Time (ms)</th>
+                  <th className="px-4 py-2.5">Input</th>
+                  <th className="px-4 py-2.5">Output</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {result.data.modules.map((entry) => (
                   <tr key={entry.module}>
-                    <td className="py-3 pr-4 font-medium capitalize text-ink">{entry.module}</td>
-                    <td className="py-3 pr-4 font-mono text-ink-secondary">
+                    <td className="px-4 py-3 font-medium capitalize text-ink">{entry.module}</td>
+                    <td className="px-4 py-3 text-right font-mono text-ink-secondary">
                       {entry.execution_time_ms ?? '—'}
                     </td>
-                    <td className="py-3 pr-4 text-ink-secondary">{entry.input_summary}</td>
-                    <td className="py-3 text-ink-secondary">{entry.output_summary}</td>
+                    <td className="px-4 py-3 text-ink-secondary">{entry.input_summary}</td>
+                    <td className="px-4 py-3 text-ink-secondary">{entry.output_summary}</td>
                   </tr>
                 ))}
               </tbody>

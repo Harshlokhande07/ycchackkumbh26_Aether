@@ -5,7 +5,9 @@ import {
   ErrorBanner,
   LoadingState,
   PageHeader,
+  PrimaryButton,
 } from '../components/StatusStates';
+import { useRunHistory } from '../context/RunHistoryContext';
 import { simulateRewilding } from '../services/api';
 import type { ApiEnvelope, RewildingData } from '../types/api';
 
@@ -16,9 +18,9 @@ export function RewildingPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ApiEnvelope<RewildingData> | null>(null);
+  const { recordRun } = useRunHistory();
 
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault();
+  const executeSimulation = async () => {
     if (!region.trim()) {
       setError('Target region name is required.');
       return;
@@ -32,6 +34,15 @@ export function RewildingPage() {
         region: region.trim(),
       });
       setResult(response);
+      recordRun(
+        {
+          module: 'rewilding',
+          summary: `${region.trim()} (+${warmingCelsius}°C · ${response.data.suitable_area_km2} km²)`,
+          executionTimeMs: response.execution_time_ms,
+          demo: Boolean(response.data.demo),
+        },
+        { habitatSummary: `${response.data.suitable_area_km2} km² (+${warmingCelsius}°C)` }
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Rewilding simulation failed.');
     } finally {
@@ -39,24 +50,27 @@ export function RewildingPage() {
     }
   };
 
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    void executeSimulation();
+  };
+
   return (
-    <div>
+    <div className="space-y-8">
       <PageHeader
-        eyebrow="Module 04 · Ecological Rewilding"
+        eyebrow="MODULE 04 · ECOLOGICAL REWILDING"
         title="Ecological Rewilding Digital Twin"
-        description="Evaluate current vs. climate-shifted habitat suitability grids for species reintroduction."
+        description="Evaluate current and future climate-shifted habitat suitability for reintroduction planning."
         badge={result?.data.demo ? <DemoBadge /> : undefined}
       />
 
       <form
-        onSubmit={(e) => {
-          void handleSubmit(e);
-        }}
-        className="mb-8 space-y-5 rounded-2xl border border-line bg-surface p-6"
+        onSubmit={handleSubmit}
+        className="space-y-6 rounded-2xl border border-line bg-surface p-6"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="rewild-warming" className="mb-1.5 block text-sm font-medium text-ink">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="space-y-2">
+            <label htmlFor="rewild-warming" className="block text-sm font-medium text-ink">
               Warming Scenario (°C)
             </label>
             <input
@@ -67,11 +81,12 @@ export function RewildingPage() {
               max={10}
               value={warmingCelsius}
               onChange={(e) => setWarmingCelsius(Number(e.target.value))}
-              className="w-full rounded-xl border border-line bg-surface px-3.5 py-2 font-mono text-sm text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              className="h-10 w-full rounded-xl border border-line bg-surface px-3.5 font-mono text-sm text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink"
             />
+            <p className="text-xs text-ink-muted">Projected delta in °C (default +2.5°C)</p>
           </div>
-          <div>
-            <label htmlFor="rewild-region" className="mb-1.5 block text-sm font-medium text-ink">
+          <div className="space-y-2">
+            <label htmlFor="rewild-region" className="block text-sm font-medium text-ink">
               Target Region
             </label>
             <input
@@ -79,34 +94,38 @@ export function RewildingPage() {
               type="text"
               value={region}
               onChange={(e) => setRegion(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              className="h-10 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink"
             />
+            <p className="text-xs text-ink-muted">Bioregion or reintroduction corridor</p>
           </div>
         </div>
 
-        <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={loading}
-            className="rounded-full bg-sidebar px-6 py-2.5 text-sm font-medium text-ink-inverse transition-colors duration-150 hover:bg-accent disabled:opacity-50"
-          >
-            {loading ? 'Projecting...' : 'Simulate Habitat'}
-          </button>
+        <div className="flex justify-end pt-2">
+          <PrimaryButton type="submit" loading={loading} loadingLabel="Simulating...">
+            {`Simulate +${warmingCelsius}°C`}
+          </PrimaryButton>
         </div>
       </form>
 
       {loading && <LoadingState message="Computing suitability grids..." />}
-      {!loading && error && <ErrorBanner message={error} />}
+      {!loading && error && (
+        <ErrorBanner
+          message={error}
+          onRetry={() => {
+            void executeSimulation();
+          }}
+        />
+      )}
       {!loading && !error && !result && (
         <EmptyState
-          title="No Habitat Projection Yet"
-          description="Specify a warming scenario and region, then click Simulate Habitat."
+          title="No habitat projection yet"
+          description="Specify a warming scenario and region above, then click Simulate."
         />
       )}
       {!loading && !error && result && (
-        <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
+        <section className="space-y-6 rounded-2xl border border-line bg-surface p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-serif text-2xl font-semibold text-ink">Suitability Summary</h2>
+            <h2 className="font-serif text-2xl font-medium text-ink">Suitability Summary</h2>
             <div className="flex items-center gap-3">
               {result.data.demo && <DemoBadge />}
               <span className="font-mono text-xs text-ink-muted">
@@ -117,14 +136,14 @@ export function RewildingPage() {
           {result.data.note && (
             <p className="text-sm text-ink-secondary">{result.data.note}</p>
           )}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl bg-surface-muted p-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="rounded-xl border border-line bg-canvas p-4">
               <p className="text-xs text-ink-muted">Suitable Area (km²)</p>
               <p className="mt-1 font-mono text-xl font-semibold text-accent">
                 {result.data.suitable_area_km2}
               </p>
             </div>
-            <div className="rounded-xl bg-surface-muted p-4">
+            <div className="rounded-xl border border-line bg-canvas p-4">
               <p className="text-xs text-ink-muted">Unsuitable Area (km²)</p>
               <p className="mt-1 font-mono text-xl font-semibold text-ink">
                 {result.data.unsuitable_area}

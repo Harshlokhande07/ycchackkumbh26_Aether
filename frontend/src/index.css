@@ -3,27 +3,48 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #faf8f3;
+  --bg-canvas: #f9f6f0;
   --bg-surface: #ffffff;
-  --bg-surface-muted: #f3efe6;
-  --bg-sidebar: #1b1915;
-  --bg-sidebar-elevated: #28241e;
-  --text-primary: #1b1915;
-  --text-secondary: #5e584e;
-  --text-muted: #8a8275;
+  --bg-sand: #e3d5c3;
+  --bg-pill-dark: #141210;
+  --glass-pill-dark: rgba(28, 25, 23, 0.9);
+  --glass-pill-scrolled: rgba(46, 41, 36, 0.94);
+  --text-primary: #1c1917;
+  --text-secondary: #3f3a36;
+  --text-muted: #6e675f;
   --text-inverse: #faf8f3;
-  --border-subtle: #e6e0d4;
+  --text-inverse-rgb: 250 248 243;
+  --border-subtle: #c9bfa9;
   --accent-primary: #2e5a3e;
-  --accent-primary-hover: #234730;
   --accent-primary-soft: #eaf2ec;
-  --accent-science: #0f766e;
   --status-up: #15803d;
   --status-warn: #b45309;
   --status-error: #b91c1c;
+  --radius-card: 16px;
+  --radius-pill: 9999px;
+  --blur-glass: 14px;
 }
 
 body {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  line-height: 1.6;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+.glass-pill-nav {
+  color: var(--text-inverse);
+  backdrop-filter: blur(var(--blur-glass));
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  border: 1px solid rgba(250, 248, 243, 0.16);
+  transition: background-color 200ms ease;
+}
+
+.glass-pill-dark {
+  background-color: var(--glass-pill-dark);
+}
+
+.glass-pill-scrolled {
+  background-color: var(--glass-pill-scrolled);
 }
