@@ -18,6 +18,7 @@ import {
   PageHeader,
   PrimaryButton,
 } from '../components/StatusStates';
+import { BotanicalLeafMotif, TigerSilhouette } from '../components/WildlifeMotifs';
 import { useRunHistory } from '../context/RunHistoryContext';
 import { simulateRewilding } from '../services/api';
 import type { ApiEnvelope, RewildingData, RewildingScenarioResult } from '../types/api';
@@ -198,6 +199,8 @@ export function RewildingPage() {
               </span>
             )}
             {result?.data.demo && <DemoBadge />}
+            <BotanicalLeafMotif className="hidden h-7 w-7 text-accent/70 sm:block" />
+            <TigerSilhouette className="hidden h-8 w-12 text-sage/80 sm:block" />
           </div>
         }
       />

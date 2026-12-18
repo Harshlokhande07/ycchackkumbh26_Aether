@@ -17,6 +17,7 @@ import {
   PageHeader,
   PrimaryButton,
 } from '../components/StatusStates';
+import { DeerSilhouette } from '../components/WildlifeMotifs';
 import { useRunHistory } from '../context/RunHistoryContext';
 import { simulatePopulation } from '../services/api';
 import type {
@@ -210,7 +211,12 @@ export function PopulationPage() {
         eyebrow="MODULE 03 · POPULATION RESCUE"
         title="Genetic Rescue Simulator"
         description="Diploid biallelic pedigree simulator comparing isolated random mating against structured genetic rescue."
-        badge={result?.data.demo ? <DemoBadge /> : undefined}
+        badge={
+          <div className="flex items-center gap-3">
+            {result?.data.demo && <DemoBadge />}
+            <DeerSilhouette className="hidden h-9 w-11 text-accent/70 sm:block" />
+          </div>
+        }
       />
 
       <p className="rounded-2xl border border-line bg-sand/60 px-4 py-2.5 text-xs font-medium text-ink">

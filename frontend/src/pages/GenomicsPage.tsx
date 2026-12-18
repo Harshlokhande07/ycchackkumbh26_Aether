@@ -9,6 +9,7 @@ import {
   PageHeader,
   PrimaryButton,
 } from '../components/StatusStates';
+import { DnaHelixAccent } from '../components/WildlifeMotifs';
 import { useRunHistory } from '../context/RunHistoryContext';
 import { analyzeGenomics } from '../services/api';
 import type { ApiEnvelope, GenomicsData } from '../types/api';
@@ -204,7 +205,12 @@ export function GenomicsPage() {
         eyebrow="MODULE 01 · COMPARATIVE GENOMICS"
         title="Comparative Genomics Lab"
         description="Global affine-gap alignment, left-normalized variant calling, and conservation region screening."
-        badge={result?.data.demo ? <DemoBadge /> : undefined}
+        badge={
+          <div className="flex items-center gap-3">
+            {result?.data.demo && <DemoBadge />}
+            <DnaHelixAccent className="hidden h-8 w-8 text-accent/70 sm:block" />
+          </div>
+        }
       />
 
       <form

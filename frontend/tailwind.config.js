@@ -15,6 +15,7 @@ export default {
         line: 'var(--border-subtle)',
         accent: 'var(--accent-primary)',
         'accent-soft': 'var(--accent-primary-soft)',
+        sage: 'var(--accent-sage)',
         'status-up': 'var(--status-up)',
         'status-warn': 'var(--status-warn)',
         'status-error': 'var(--status-error)',
