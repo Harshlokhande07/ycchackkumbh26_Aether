@@ -185,6 +185,24 @@ class ModuleGatewayControllerTest {
     }
 
     @Test
+    void outOfRangeRewildingGridAndWeightsReturn400() throws Exception {
+        String body = """
+                {
+                  "warming_celsius": 2.5,
+                  "region": "Alpine",
+                  "weights": { "temperature": -0.2 },
+                  "grid": { "rows": 99, "cols": 10, "seed": 42 }
+                }
+                """;
+
+        mockMvc.perform(post("/api/rewilding/simulate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("INVALID_INPUT"));
+    }
+
+    @Test
     void corsAllowsFrontendOrigin() throws Exception {
         mockMvc.perform(options("/api/genomics/analyze")
                         .header("Origin", "http://localhost:5173")

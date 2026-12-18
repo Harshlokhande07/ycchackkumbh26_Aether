@@ -282,21 +282,111 @@ export interface PopulationData {
   limitations?: string[];
 }
 
+export interface RewildingBaselineInput {
+  temperature_c?: number;
+  precipitation_mm?: number;
+  vegetation_index?: number;
+  water_availability?: number;
+  habitat_area_km2?: number;
+  fragmentation?: number;
+  human_disturbance?: number;
+}
+
 export interface RewildingRequest {
-  warming_celsius: number;
+  species_name?: string;
   region: string | null;
+  warming_celsius: number;
+  baseline?: RewildingBaselineInput;
+  grid?: {
+    rows: number;
+    cols: number;
+    seed: number;
+  };
+}
+
+export interface RewildingFactorDetail {
+  factor: string;
+  input_value: number;
+  unit: string;
+  normalized_score: number;
+  weight: number;
+  weighted_contribution: number;
+  directionality: string;
+  provenance: string;
+}
+
+export interface RewildingScenarioResult {
+  overall: number;
+  classification: 'Low' | 'Moderate' | 'High' | string;
+  factors: RewildingFactorDetail[];
+}
+
+export interface RewildingGridCell {
+  habitat_id: string;
+  row: number;
+  col: number;
+  current_score: number;
+  current_category: string;
+  future_score: number;
+  future_category: string;
+  delta: number;
+}
+
+export interface RewildingRecommendation {
+  trigger_factor: string;
+  trigger_score: string;
+  prompt: string;
 }
 
 export interface RewildingData {
   demo?: boolean;
   note?: string;
+  provenance?: string;
+  provenance_label?: string;
+  model_version?: string;
+  reference_implementation?: string;
+  species_name?: string;
   warming_celsius: number;
   region: string | null;
-  current: number[][];
-  future: number[][];
+  current: number[][] | RewildingScenarioResult;
+  future: number[][] | RewildingScenarioResult;
+  warming_2_5c?: RewildingScenarioResult;
+  comparison?: {
+    current_overall: number;
+    future_overall: number;
+    difference: number;
+    percent_change: number | null;
+    direction: string;
+    most_affected_factor: string;
+  };
+  grid?: {
+    rows: number;
+    cols: number;
+    seed: number;
+    provenance: string;
+    current: number[][];
+    future: number[][];
+    cells: RewildingGridCell[];
+  };
+  area_summary?: {
+    suitable_current_cells: number;
+    suitable_future_cells: number;
+    unsuitable_current_cells: number;
+    unsuitable_future_cells: number;
+    suitable_area_km2: number;
+    unsuitable_area_km2: number;
+  };
   suitable_area_km2: number;
   unsuitable_area: number;
-  change_summary: Record<string, string | number>;
+  regional_change?: {
+    cells_gained: number;
+    cells_lost: number;
+    cells_unchanged_suitability_band: number;
+    mean_shift: number;
+  };
+  recommendations?: RewildingRecommendation[];
+  assumptions?: string[];
+  limitations?: string[];
 }
 
 export interface BenchmarkModuleEntry {

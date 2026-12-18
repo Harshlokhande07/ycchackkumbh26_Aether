@@ -268,8 +268,8 @@ describe('Frontend 6 Pages', () => {
     expect(screen.queryByTestId('demo-badge')).not.toBeInTheDocument();
   });
 
-  it('RewildingPage renders form, validates empty region, and shows error on failure', async () => {
-    render(<RewildingPage />);
+  it('RewildingPage renders form, heatmaps, synthetic badge, and error on failure', async () => {
+    const { unmount } = render(<RewildingPage />);
     expect(screen.getByLabelText(/Warming Scenario/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Target Region/i)).toBeInTheDocument();
 
@@ -277,10 +277,40 @@ describe('Frontend 6 Pages', () => {
     fireEvent.click(screen.getByRole('button', { name: /Simulate/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Target region name is required');
 
-    fireEvent.change(screen.getByLabelText(/Target Region/i), { target: { value: 'Arctic' } });
+    fireEvent.change(screen.getByLabelText(/Target Region/i), { target: { value: 'Alpine' } });
     vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new TypeError('Timeout'));
     fireEvent.click(screen.getByRole('button', { name: /Simulate/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Timeout');
+    unmount();
+
+    render(<RewildingPage />);
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        status: 'success',
+        module: 'rewilding',
+        execution_time_ms: 5,
+        data: {
+          provenance: 'synthetic',
+          warming_celsius: 2.5,
+          region: 'Alpine',
+          current: { overall: 72.0, classification: 'High', factors: [] },
+          warming_2_5c: { overall: 65.0, classification: 'Moderate', factors: [] },
+          future: { overall: 65.0, classification: 'Moderate', factors: [] },
+          comparison: { current_overall: 72.0, future_overall: 65.0, difference: -7.0, percent_change: -9.7, direction: 'decreased', most_affected_factor: 'temperature' },
+          grid: { rows: 2, cols: 2, seed: 42, provenance: 'synthetic', current: [[70, 60], [50, 40]], future: [[65, 55], [45, 35]], cells: [] },
+          area_summary: { suitable_current_cells: 4, suitable_future_cells: 3, unsuitable_current_cells: 0, unsuitable_future_cells: 1, suitable_area_km2: 900, unsuitable_area_km2: 300 },
+          suitable_area_km2: 900,
+          unsuitable_area: 300,
+        },
+      }),
+    } as Response);
+
+    fireEvent.click(screen.getByRole('button', { name: /Simulate/i }));
+    expect(await screen.findByTestId('synthetic-badge')).toBeInTheDocument();
+    expect(screen.getByRole('grid', { name: 'Current Conditions' })).toBeInTheDocument();
+    expect(screen.getByRole('grid', { name: '+2.5°C Warming Scenario' })).toBeInTheDocument();
+    expect(screen.queryByTestId('demo-badge')).not.toBeInTheDocument();
   });
 
   it('BenchmarkPage renders refresh button, loading, and error states', async () => {

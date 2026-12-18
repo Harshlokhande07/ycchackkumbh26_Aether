@@ -3,22 +3,18 @@
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI
-from pydantic import BaseModel, Field
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from common.envelope import elapsed_ms, success_envelope
 
-from rewilding import run_stub_rewilding
+from models import RewildingRequest
+from rewilding import analyze_habitat_suitability
 
 MODULE_NAME = "rewilding"
-app = FastAPI(title="Genetic Rescue OS - Rewilding Engine", version="0.1.0")
-
-
-class RewildingRequest(BaseModel):
-    warming_celsius: float = Field(default=2.5, ge=-5.0, le=10.0)
-    region: str | None = None
+app = FastAPI(title="Genetic Rescue OS - Rewilding Engine", version="0.2.0")
 
 
 @app.get("/health")
@@ -28,8 +24,8 @@ def health() -> dict[str, str]:
 
 
 @app.post("/simulate")
-def simulate(req: RewildingRequest) -> dict:
-    """Run ecological rewilding simulation (Phase 1 stub)."""
+def simulate(req: RewildingRequest) -> dict[str, Any]:
+    """Run ecological rewilding suitability analysis and return the standard envelope."""
     start_ns = time.perf_counter_ns()
-    data = run_stub_rewilding(req.warming_celsius, req.region)
+    data = analyze_habitat_suitability(req.model_dump())
     return success_envelope(MODULE_NAME, data, elapsed_ms(start_ns))

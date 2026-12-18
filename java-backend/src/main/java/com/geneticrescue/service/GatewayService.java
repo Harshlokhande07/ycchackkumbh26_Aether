@@ -71,13 +71,14 @@ public class GatewayService {
         Object suitable = envelope.data().getOrDefault("suitable_area_km2", 0);
         String regionLabel = request.region() != null && !request.region().isBlank()
                 ? request.region()
-                : "default";
+                : "synthetic";
+        int cells = request.grid().rows() * request.grid().cols();
         benchmarkService.recordRun(
                 "rewilding",
                 envelope.executionTimeMs(),
-                regionLabel + " (+" + request.warmingCelsius() + "C)",
+                regionLabel + " (+" + request.warmingCelsius() + "C, " + cells + " cells)",
                 suitable + " km2 suitable",
-                null
+                request.grid().seed()
         );
         return envelope;
     }
