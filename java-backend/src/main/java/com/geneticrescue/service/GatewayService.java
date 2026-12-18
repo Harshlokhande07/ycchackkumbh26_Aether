@@ -59,8 +59,8 @@ public class GatewayService {
         benchmarkService.recordRun(
                 "population",
                 envelope.executionTimeMs(),
-                request.founders() + " founders, " + request.generations() + " gen",
-                request.replicates() + " replicates",
+                request.founders() + " founders, " + request.generations() + " gen, " + request.loci() + " loci",
+                request.replicates() + " replicates (rescue gen " + request.rescue().generation() + ")",
                 request.seed()
         );
         return envelope;

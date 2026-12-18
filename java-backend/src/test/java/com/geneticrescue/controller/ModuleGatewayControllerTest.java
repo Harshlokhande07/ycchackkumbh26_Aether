@@ -165,6 +165,26 @@ class ModuleGatewayControllerTest {
     }
 
     @Test
+    void outOfRangeNestedPopulationRescueReturns400() throws Exception {
+        String body = """
+                {
+                  "founders": 12,
+                  "generations": 50,
+                  "replicates": 20,
+                  "seed": 42,
+                  "loci": 999,
+                  "rescue": { "generation": 10, "migrants": 4, "donor_diversity": 1.5 }
+                }
+                """;
+
+        mockMvc.perform(post("/api/population/simulate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("INVALID_INPUT"));
+    }
+
+    @Test
     void corsAllowsFrontendOrigin() throws Exception {
         mockMvc.perform(options("/api/genomics/analyze")
                         .header("Origin", "http://localhost:5173")

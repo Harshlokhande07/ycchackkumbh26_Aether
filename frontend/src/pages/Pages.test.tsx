@@ -240,28 +240,32 @@ describe('Frontend 6 Pages', () => {
         module: 'population',
         execution_time_ms: 8,
         data: {
-          demo: true,
+          provenance: 'simulated',
           seed: 42,
           founders: 12,
           generations: 50,
           random_mating: {
-            heterozygosity: [0.5],
+            generation_data: [{ generation: 0, n: 12, ho: 0.45, he: 0.48, f: 0.0, allelic_diversity: 2.0 }],
+            heterozygosity: [0.45],
             inbreeding_F: [0.0],
             population_size: [12],
-            extinction_probability: 0.1,
+            extinction_probability: { value: 0.1, ci_low: 0.02, ci_high: 0.3, replicates: 20, threshold: 2, method: 'Wilson' },
           },
           genetic_rescue: {
-            heterozygosity: [0.6],
+            generation_data: [{ generation: 0, n: 12, ho: 0.45, he: 0.48, f: 0.0, allelic_diversity: 2.0 }],
+            heterozygosity: [0.45],
             inbreeding_F: [0.0],
-            population_size: [15],
-            extinction_probability: 0.02,
+            population_size: [12],
+            extinction_probability: { value: 0.02, ci_low: 0.0, ci_high: 0.15, replicates: 20, threshold: 2, method: 'Wilson' },
           },
+          comparison: [{ metric: 'Observed Heterozygosity (Ho)', random_mating: 0.3, genetic_rescue: 0.42, difference: 0.12 }],
           summary: {},
         },
       }),
     } as Response);
     fireEvent.click(screen.getByRole('button', { name: 'Run Simulation' }));
-    expect(await screen.findAllByTestId('demo-badge')).not.toHaveLength(0);
+    expect(await screen.findByText('Final Generation Comparison')).toBeInTheDocument();
+    expect(screen.queryByTestId('demo-badge')).not.toBeInTheDocument();
   });
 
   it('RewildingPage renders form, validates empty region, and shows error on failure', async () => {

@@ -207,29 +207,79 @@ export interface CrisprData {
   disclaimer: string;
 }
 
+export interface PopulationRescueConfig {
+  generation: number;
+  migrants: number;
+  donor_diversity: number;
+  migrants_reproduce?: boolean;
+}
+
 export interface PopulationRequest {
   founders: number;
   generations: number;
   replicates: number;
   seed: number;
+  loci?: number;
+  carrying_capacity?: number;
+  rescue?: PopulationRescueConfig;
+}
+
+export interface PopulationGenerationPoint {
+  generation: number;
+  n: number;
+  n_p5?: number;
+  n_p95?: number;
+  ho: number;
+  he: number;
+  f: number;
+  f_is?: number;
+  allelic_diversity: number;
+  segregating_loci?: number;
+  ne?: number | null;
+  extinct_fraction?: number;
+}
+
+export interface ExtinctionProbabilityDetail {
+  value: number;
+  ci_low: number;
+  ci_high: number;
+  extinct_replicates?: number;
+  replicates: number;
+  threshold: number;
+  method: string;
 }
 
 export interface PopulationSeries {
+  generation_data?: PopulationGenerationPoint[];
+  final?: PopulationGenerationPoint;
   heterozygosity: number[];
   inbreeding_F: number[];
   population_size: number[];
-  extinction_probability: number;
+  extinction_probability: number | ExtinctionProbabilityDetail;
+}
+
+export interface PopulationComparisonRow {
+  metric: string;
+  random_mating: number;
+  genetic_rescue: number;
+  difference: number;
 }
 
 export interface PopulationData {
   demo?: boolean;
   note?: string;
+  provenance?: string;
+  reference_implementation?: string;
   seed: number;
   founders: number;
   generations: number;
+  replicates?: number;
   random_mating: PopulationSeries;
   genetic_rescue: PopulationSeries;
+  comparison?: PopulationComparisonRow[];
   summary: Record<string, string | number>;
+  assumptions?: string[];
+  limitations?: string[];
 }
 
 export interface RewildingRequest {
