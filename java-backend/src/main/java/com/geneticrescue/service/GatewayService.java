@@ -37,11 +37,14 @@ public class GatewayService {
 
     public ApiEnvelope<Map<String, Object>> analyzeCrispr(CrisprRequest request) {
         ApiEnvelope<Map<String, Object>> envelope = engineClient.post("crispr", "/analyze", request);
-        int guideCount = collectionSize(envelope.data().get("guides"));
+        Object generated = envelope.data().get("guides_generated");
+        int guideCount = generated instanceof Number n
+                ? n.intValue()
+                : collectionSize(envelope.data().get("guides"));
         benchmarkService.recordRun(
                 "crispr",
                 envelope.executionTimeMs(),
-                "PAM " + request.pam() + ", len " + request.guideLength(),
+                "PAM " + request.pam() + ", len " + request.guideLength() + ", mm " + request.mismatchThreshold(),
                 guideCount + " guides",
                 null
         );

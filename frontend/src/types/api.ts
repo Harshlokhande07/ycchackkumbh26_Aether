@@ -73,34 +73,86 @@ export interface GenomicsData {
 
 export interface CrisprRequest {
   sequence: string;
-  reference: string | null;
+  reference_sequence: string | null;
   pam: string;
   guide_length: number;
+  mismatch_threshold: number;
 }
 
-export interface CrisprOffTarget {
-  position: number;
-  mismatches: number;
-  mismatch_positions: number[];
+export interface CrisprCoordinate {
+  start_0based: number;
+  end_0based: number;
+  start_1based: number;
+  end_1based: number;
+}
+
+export interface CrisprMismatchCoordinate {
+  guide_position_1based: number;
+  reference_position_0based: number;
+  reference_position_1based: number;
+  guide_base: string;
+  reference_base: string;
+  reference_genomic_base: string;
+}
+
+export interface CrisprOffTargetMatch {
+  candidate_guide_id: string;
+  reference_sequence_id: string;
+  reference_start_0based: number;
+  reference_end_0based: number;
+  reference_start_1based: number;
+  reference_end_1based: number;
+  strand: string;
+  reference_target_sequence: string;
+  reference_genomic_sequence: string;
+  candidate_guide_sequence: string;
+  pam_sequence: string;
+  pam_compatibility: 'compatible' | 'incompatible' | string;
+  total_mismatch_count: number;
+  mismatch_coordinates: CrisprMismatchCoordinate[];
+  mismatch_positions_guide_1based: number[];
+  mismatch_distribution: string;
+  risk_category: string;
 }
 
 export interface CrisprGuide {
-  sequence: string;
-  position: number;
+  guide_id: string;
+  guide_sequence: string;
+  guide_length: number;
+  gc_percentage: number;
+  pam: string;
+  pam_compatibility: string;
   strand: string;
-  on_target_score: number;
-  scoring_method: string;
-  risk_rank: string | number;
-  off_targets: CrisprOffTarget[];
+  candidate_status: string;
+  position: CrisprCoordinate;
+  on_target_score: number | null;
+  on_target_score_method: string;
+  off_target_matches: CrisprOffTargetMatch[];
+  off_target_count: number;
+  risk_category: string;
+  computational_priority: string;
+  risk_explanation: string[];
+}
+
+export interface CrisprOffTargetSummary {
+  off_target_analysis: 'performed' | 'not_performed' | string;
+  reference_records_examined: number;
+  reference_positions_searched?: number;
+  potential_off_target_matches: number;
+  mismatch_threshold: number;
+  search_scope?: string;
+  intended_target_exclusion?: 'inferred' | 'explicit' | 'unresolved' | string;
+  candidate_ranking_method?: string;
 }
 
 export interface CrisprData {
   demo?: boolean;
   note?: string;
-  pam?: string;
-  guide_length?: number;
-  pam_sites: number[];
+  pam_sites_found: number;
+  guides_generated: number;
   guides: CrisprGuide[];
+  off_target_summary: CrisprOffTargetSummary;
+  execution_time_ms?: number;
   disclaimer: string;
 }
 

@@ -60,6 +60,14 @@ public class EngineClient {
         } catch (EngineGatewayException ex) {
             throw ex;
         } catch (RestClientResponseException ex) {
+            if (ex.getStatusCode().value() == 400) {
+                throw new EngineGatewayException(
+                        module,
+                        "INVALID_INPUT",
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid input rejected by " + module + " engine"
+                );
+            }
             throw new EngineGatewayException(
                     module,
                     "ENGINE_ERROR",

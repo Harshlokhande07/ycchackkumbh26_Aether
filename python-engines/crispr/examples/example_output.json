@@ -1,0 +1,150 @@
+{
+  "status": "success",
+  "module": "crispr",
+  "pam_sites_found": 1,
+  "guides_generated": 1,
+  "guides": [
+    {
+      "guide_id": "guide_001",
+      "guide_sequence": "ATGCATGCATGCATGCATGC",
+      "guide_length": 20,
+      "gc_percentage": 50.0,
+      "pam": "AGG",
+      "pam_compatibility": "compatible",
+      "strand": "+",
+      "candidate_status": "valid",
+      "position": {
+        "start_0based": 0,
+        "end_0based": 20,
+        "start_1based": 1,
+        "end_1based": 20
+      },
+      "protospacer_position": {
+        "start_0based": 0,
+        "end_0based": 20,
+        "start_1based": 1,
+        "end_1based": 20
+      },
+      "pam_position": {
+        "start_0based": 20,
+        "end_0based": 23,
+        "start_1based": 21,
+        "end_1based": 23
+      },
+      "on_target_score": null,
+      "on_target_score_method": "Not implemented",
+      "sequence_quality": {
+        "gc_content_percentage": 50.0,
+        "longest_homopolymer": 1,
+        "homopolymer_runs": [],
+        "low_complexity_regions": [],
+        "unique_base_fraction": 0.2
+      },
+      "off_target_matches": [
+        {
+          "candidate_guide_id": "guide_001",
+          "reference_sequence_id": "reference_1",
+          "reference_start_0based": 2,
+          "reference_end_0based": 22,
+          "reference_start_1based": 3,
+          "reference_end_1based": 22,
+          "strand": "-",
+          "reference_target_sequence": "CTGCATGCATGCATGCATGC",
+          "reference_genomic_sequence": "GCATGCATGCATGCATGCAG",
+          "candidate_guide_sequence": "ATGCATGCATGCATGCATGC",
+          "pam_sequence": "",
+          "pam_compatibility": "incompatible",
+          "pam_start_0based": null,
+          "pam_end_0based": null,
+          "pam_start_1based": null,
+          "pam_end_1based": null,
+          "total_mismatch_count": 1,
+          "mismatch_coordinates": [
+            {
+              "guide_position_1based": 1,
+              "reference_position_0based": 21,
+              "reference_position_1based": 22,
+              "guide_base": "A",
+              "reference_base": "C",
+              "reference_genomic_base": "G"
+            }
+          ],
+          "mismatch_positions_guide_1based": [
+            1
+          ],
+          "mismatch_distribution": "single",
+          "risk_category": "CAUTION"
+        }
+      ],
+      "off_target_count": 1,
+      "mismatch_coordinates": [
+        {
+          "guide_position_1based": 1,
+          "reference_position_0based": 21,
+          "reference_position_1based": 22,
+          "guide_base": "A",
+          "reference_base": "C",
+          "reference_genomic_base": "G"
+        }
+      ],
+      "risk_category": "CAUTION",
+      "computational_priority": "Caution",
+      "risk_explanation": [
+        "1 additional matching location(s) were found: 0 PAM-compatible and 1 PAM-incompatible.",
+        "Match in reference_1 at 3-22 (-) has 1 mismatch(es), single at guide position(s) 1; PAM is incompatible."
+      ],
+      "risk_evidence": {
+        "off_target_analysis": "performed",
+        "reference_records_examined": 1,
+        "mismatch_threshold": 4,
+        "additional_match_count": 1,
+        "pam_compatible_match_count": 0,
+        "pam_incompatible_match_count": 1,
+        "matches": [
+          {
+            "reference_sequence_id": "reference_1",
+            "reference_start_1based": 3,
+            "reference_end_1based": 22,
+            "strand": "-",
+            "pam_compatibility": "incompatible",
+            "mismatch_count": 1,
+            "mismatch_guide_positions_1based": [
+              1
+            ],
+            "mismatch_distribution": "single"
+          }
+        ],
+        "sequence_quality_flags": [],
+        "gc_percentage": 50.0,
+        "intended_target_exclusion": "inferred"
+      }
+    }
+  ],
+  "off_target_summary": {
+    "off_target_analysis": "performed",
+    "reference_records_examined": 1,
+    "reference_positions_searched": 8,
+    "potential_off_target_matches": 1,
+    "off_target_search_runtime_ms": 0.044,
+    "mismatch_threshold": 4,
+    "search_scope": "Only the supplied reference sequence/FASTA records were searched.",
+    "intended_target_exclusion": "inferred",
+    "excluded_intended_target_matches": 1,
+    "candidate_ranking": [
+      {
+        "rank": 1,
+        "guide_id": "guide_001",
+        "risk_category": "CAUTION",
+        "computational_priority": "Caution",
+        "risk_explanation": [
+          "1 additional matching location(s) were found: 0 PAM-compatible and 1 PAM-incompatible.",
+          "Match in reference_1 at 3-22 (-) has 1 mismatch(es), single at guide position(s) 1; PAM is incompatible."
+        ]
+      }
+    ],
+    "candidate_ranking_method": "Priority categories are ordered as higher computational priority, caution, then high computational concern; unassessed candidates are last. Ties preserve PAM discovery order. No numerical weights or scores are used.",
+    "pam_sites_detected": 1,
+    "guides_generated": 1
+  },
+  "execution_time_ms": 0.158
+}

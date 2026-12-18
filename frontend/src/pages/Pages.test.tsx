@@ -105,21 +105,98 @@ describe('Frontend 6 Pages', () => {
     expect(screen.queryByTestId('demo-badge')).not.toBeInTheDocument();
   });
 
-  it('CrisprPage renders form, disclaimer, loading, and error', async () => {
+  it('CrisprPage renders form, disclaimer, real guide table, and expandable off-targets', async () => {
     render(<CrisprPage />);
-    expect(screen.getByLabelText(/Target Sequence/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/PAM Motif/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Target DNA Sequence/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Guide Length/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Mismatch Threshold/i)).toBeInTheDocument();
     expect(screen.getByText(/Computational candidate ranking only/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Analyze CRISPR' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('required');
 
-    fireEvent.change(screen.getByLabelText(/Target Sequence/i), {
-      target: { value: 'ATGCGATCGATCGATCGATCGATCGAGG' },
+    fireEvent.change(screen.getByLabelText(/Target DNA Sequence/i), {
+      target: { value: 'ATGCATGCATGCATGCATGCAGG' },
     });
-    vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new TypeError('Engine down'));
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        status: 'success',
+        module: 'crispr',
+        execution_time_ms: 4,
+        data: {
+          demo: false,
+          pam_sites_found: 1,
+          guides_generated: 1,
+          guides: [
+            {
+              guide_id: 'guide_001',
+              guide_sequence: 'ATGCATGCATGCATGCATGC',
+              guide_length: 20,
+              gc_percentage: 50.0,
+              pam: 'AGG',
+              pam_compatibility: 'compatible',
+              strand: '+',
+              candidate_status: 'valid',
+              position: { start_0based: 0, end_0based: 20, start_1based: 1, end_1based: 20 },
+              on_target_score: null,
+              on_target_score_method: 'Not implemented',
+              off_target_matches: [
+                {
+                  candidate_guide_id: 'guide_001',
+                  reference_sequence_id: 'reference_1',
+                  reference_start_0based: 2,
+                  reference_end_0based: 22,
+                  reference_start_1based: 3,
+                  reference_end_1based: 22,
+                  strand: '-',
+                  reference_target_sequence: 'CTGCATGCATGCATGCATGC',
+                  reference_genomic_sequence: 'GCATGCATGCATGCATGCAG',
+                  candidate_guide_sequence: 'ATGCATGCATGCATGCATGC',
+                  pam_sequence: '',
+                  pam_compatibility: 'incompatible',
+                  total_mismatch_count: 1,
+                  mismatch_coordinates: [
+                    {
+                      guide_position_1based: 1,
+                      reference_position_0based: 21,
+                      reference_position_1based: 22,
+                      guide_base: 'A',
+                      reference_base: 'C',
+                      reference_genomic_base: 'G',
+                    },
+                  ],
+                  mismatch_positions_guide_1based: [1],
+                  mismatch_distribution: 'single',
+                  risk_category: 'CAUTION',
+                },
+              ],
+              off_target_count: 1,
+              risk_category: 'CAUTION',
+              computational_priority: 'Caution',
+              risk_explanation: ['1 additional matching location(s) were found.'],
+            },
+          ],
+          off_target_summary: {
+            off_target_analysis: 'performed',
+            reference_records_examined: 1,
+            potential_off_target_matches: 1,
+            mismatch_threshold: 4,
+            intended_target_exclusion: 'inferred',
+          },
+          disclaimer: 'Computational candidate ranking only — not experimental safety validation.',
+        },
+      }),
+    } as Response);
+
     fireEvent.click(screen.getByRole('button', { name: 'Analyze CRISPR' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Engine down');
+    expect(await screen.findByText('guide_001')).toBeInTheDocument();
+    expect(screen.getByText(/Reference Analysis: PERFORMED/i)).toBeInTheDocument();
+    expect(screen.queryByTestId('demo-badge')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '1' }));
+    expect(screen.getByText('reference_1')).toBeInTheDocument();
+    expect(screen.getByText(/g1:A->r22:C/)).toBeInTheDocument();
   });
 
   it('PopulationPage renders form, validates range, and renders DEMO DATA on success', async () => {
