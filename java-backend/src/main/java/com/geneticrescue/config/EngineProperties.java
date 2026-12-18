@@ -9,17 +9,34 @@ import java.util.Map;
 public record EngineProperties(
         int connectTimeoutMs,
         int readTimeoutMs,
-        String genomicsUrl,
-        String crisprUrl,
-        String populationUrl,
-        String rewildingUrl
+        EngineEndpoint genomics,
+        EngineEndpoint crispr,
+        EngineEndpoint population,
+        EngineEndpoint rewilding
 ) {
+    public record EngineEndpoint(
+            String url,
+            int connectTimeoutMs,
+            int readTimeoutMs
+    ) {
+    }
+
     public Map<String, String> asUrlMap() {
         Map<String, String> map = new LinkedHashMap<>();
-        map.put("genomics", genomicsUrl);
-        map.put("crispr", crisprUrl);
-        map.put("population", populationUrl);
-        map.put("rewilding", rewildingUrl);
+        map.put("genomics", genomics.url());
+        map.put("crispr", crispr.url());
+        map.put("population", population.url());
+        map.put("rewilding", rewilding.url());
         return map;
+    }
+
+    public EngineEndpoint forModule(String module) {
+        return switch (module) {
+            case "genomics" -> genomics;
+            case "crispr" -> crispr;
+            case "population" -> population;
+            case "rewilding" -> rewilding;
+            default -> throw new IllegalArgumentException("Unknown engine module: " + module);
+        };
     }
 }

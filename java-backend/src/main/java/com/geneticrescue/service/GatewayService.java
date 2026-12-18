@@ -1,0 +1,85 @@
+package com.geneticrescue.service;
+
+import com.geneticrescue.client.EngineClient;
+import com.geneticrescue.dto.ApiEnvelope;
+import com.geneticrescue.dto.CrisprRequest;
+import com.geneticrescue.dto.GenomicsRequest;
+import com.geneticrescue.dto.PopulationRequest;
+import com.geneticrescue.dto.RewildingRequest;
+import org.springframework.stereotype.Service;
+
+import java.util.Collection;
+import java.util.Map;
+
+@Service
+public class GatewayService {
+
+    private final EngineClient engineClient;
+    private final BenchmarkService benchmarkService;
+
+    public GatewayService(EngineClient engineClient, BenchmarkService benchmarkService) {
+        this.engineClient = engineClient;
+        this.benchmarkService = benchmarkService;
+    }
+
+    public ApiEnvelope<Map<String, Object>> analyzeGenomics(GenomicsRequest request) {
+        ApiEnvelope<Map<String, Object>> envelope = engineClient.post("genomics", "/analyze", request);
+        int variantCount = collectionSize(envelope.data().get("variants"));
+        benchmarkService.recordRun(
+                "genomics",
+                envelope.executionTimeMs(),
+                request.speciesA() + " vs " + request.speciesB(),
+                variantCount + " variants",
+                null
+        );
+        return envelope;
+    }
+
+    public ApiEnvelope<Map<String, Object>> analyzeCrispr(CrisprRequest request) {
+        ApiEnvelope<Map<String, Object>> envelope = engineClient.post("crispr", "/analyze", request);
+        int guideCount = collectionSize(envelope.data().get("guides"));
+        benchmarkService.recordRun(
+                "crispr",
+                envelope.executionTimeMs(),
+                "PAM " + request.pam() + ", len " + request.guideLength(),
+                guideCount + " guides",
+                null
+        );
+        return envelope;
+    }
+
+    public ApiEnvelope<Map<String, Object>> simulatePopulation(PopulationRequest request) {
+        ApiEnvelope<Map<String, Object>> envelope = engineClient.post("population", "/simulate", request);
+        benchmarkService.recordRun(
+                "population",
+                envelope.executionTimeMs(),
+                request.founders() + " founders, " + request.generations() + " gen",
+                request.replicates() + " replicates",
+                request.seed()
+        );
+        return envelope;
+    }
+
+    public ApiEnvelope<Map<String, Object>> simulateRewilding(RewildingRequest request) {
+        ApiEnvelope<Map<String, Object>> envelope = engineClient.post("rewilding", "/simulate", request);
+        Object suitable = envelope.data().getOrDefault("suitable_area_km2", 0);
+        String regionLabel = request.region() != null && !request.region().isBlank()
+                ? request.region()
+                : "default";
+        benchmarkService.recordRun(
+                "rewilding",
+                envelope.executionTimeMs(),
+                regionLabel + " (+" + request.warmingCelsius() + "C)",
+                suitable + " km2 suitable",
+                null
+        );
+        return envelope;
+    }
+
+    private int collectionSize(Object value) {
+        if (value instanceof Collection<?> collection) {
+            return collection.size();
+        }
+        return 0;
+    }
+}
